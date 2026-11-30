@@ -20,7 +20,19 @@ export async function GET(request:Request) {
   try{const admin=await isOwner(request,who);const {planOf}=await import('../../../lib/commerce');return Response.json({...await workspace(owner),admin,plan:await planOf(who?.email,admin).catch(()=>null)},{headers:{'Cache-Control':'no-store'}});}catch{return failure('Archivio non disponibile. Riprova tra poco.',503);}
 }
 const settings=z.object({portfolioId:z.string(),stakeBps:z.number().int().min(1).max(2000),exposureBps:z.number().int().min(1).max(6000),dayBps:z.number().int().min(1).max(6000),drawdownBps:z.number().int().min(1).max(9000)});
+// Every refused save of a play is logged (last 100, no amounts of other users shown anywhere): who, when, which action, why.
+// It lets the owner check "I pressed save and nothing happened" reports.
 export async function POST(request:Request) {
+  const copy=request.clone();const res=await handlePost(request);
+  if(res.status>=400){try{const body:any=await copy.json().catch(()=>({}));if(['ticket','system','add','edit'].includes(body?.action)){
+    const who=await getIdentity(request).catch(()=>null);const err:any=await res.clone().json().catch(()=>({}));
+    const row=await env.DB!.prepare("SELECT payload FROM model_state WHERE id='save-errors'").first<{payload:string}>().catch(()=>null);
+    const list:any[]=row?JSON.parse(row.payload):[];list.unshift({at:new Date().toISOString(),user:who?.email??'anonimo',action:body.action,status:res.status,error:String(err?.error??'').slice(0,200),legs:Array.isArray(body.legs)?body.legs.length:null,stakeCents:body.stakeCents??null,kickoffs:Array.isArray(body.legs)?body.legs.map((l:any)=>l?.kickoff).slice(0,6):null});
+    await env.DB!.prepare("INSERT INTO model_state (id,built_at,payload) VALUES ('save-errors',?,?) ON CONFLICT(id) DO UPDATE SET built_at=excluded.built_at,payload=excluded.payload").bind(new Date().toISOString(),JSON.stringify(list.slice(0,100))).run();
+  }}catch{}}
+  return res;
+}
+async function handlePost(request:Request) {
   const owner=(await getIdentity(request))?.userId;if(!owner)return failure('Accedi a QUORUM per salvare i dati.',401);
   if(request.headers.get('origin')!==new URL(request.url).origin)return failure('Origine della richiesta non valida.',403);
   const db=getDb(),raw=env.DB!;

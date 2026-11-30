@@ -80,3 +80,7 @@ if [ -z "${CF_ACCESS_TEAM_DOMAIN:-}" ] || [ -z "${CF_ACCESS_AUD:-}" ]; then
   echo "ATTENZIONE: Cloudflare Access non configurato. L'app resta chiusa a tutti finché non lo è (fail-closed)."
 fi
 echo "Deploy completato."
+
+echo "== Diagnostica giocate (ultime 48 ore) =="
+$WRANGLER d1 execute DB --remote --config "$TMP/migrations.json" --json --command "SELECT COALESCE(author,'?') AS author, created_at, status, stake_cents, substr(market_label,1,60) AS label FROM bets WHERE created_at > datetime('now','-2 days') ORDER BY created_at DESC LIMIT 30" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s)[0].results;for(const x of r)console.log([x.author,x.created_at,x.status,x.stake_cents,x.label].join(" | "))}catch{console.log("non leggibile")}})' || true
+$WRANGLER d1 execute DB --remote --config "$TMP/migrations.json" --json --command "SELECT payload FROM model_state WHERE id='save-errors'" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s)[0].results;const l=r[0]?JSON.parse(r[0].payload):[];console.log("Errori di salvataggio registrati: "+l.length);for(const x of l.slice(0,15))console.log([x.at,x.user,x.action,x.status,x.error,x.legs,x.stakeCents].join(" | "))}catch{console.log("nessun errore registrato")}})' || true
