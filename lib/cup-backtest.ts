@@ -6,7 +6,7 @@ import { needsHT, MULTIGOL, comboProbs, comboWins, lambdasFromMarket, multigolP,
 import { marketConsensus, matchEvent, type OddsEvent } from './scanner-contract.ts';
 import type { Result } from './model-v2.ts';
 
-export const CUP_SPORT: Record<string, string> = { 'Champions League': 'soccer_uefa_champs_league', 'Europa League': 'soccer_uefa_europa_league' };
+export const CUP_SPORT: Record<string, string> = { 'Champions League': 'soccer_uefa_champs_league', 'Europa League': 'soccer_uefa_europa_league', 'Conference League': 'soccer_uefa_europa_conference_league' };
 export const CUP_DAYS = 400;
 const day = (ts: number) => new Date(ts).toISOString().slice(0, 10);
 

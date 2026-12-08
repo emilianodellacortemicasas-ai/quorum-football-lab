@@ -93,7 +93,7 @@ export async function runScan(trigger: 'cron' | 'manual' | 'prematch') {
         try {
           let r: any;
           // Minor leagues: only Goal/No Goal (corner, cards and scorers would double the credits).
-          try { r = await oddsFeed('sports/' + key + '/events/' + e.id + '/odds?regions=eu&markets=' + (['Serie B', 'Championship'].includes(f.competition) ? 'btts' : ['Champions League', 'Europa League'].includes(f.competition) ? 'btts,player_goal_scorer_anytime' : 'btts,alternate_totals_corners,alternate_totals_cards,player_goal_scorer_anytime') + '&oddsFormat=decimal', 600); }
+          try { r = await oddsFeed('sports/' + key + '/events/' + e.id + '/odds?regions=eu&markets=' + (['Serie B', 'Championship'].includes(f.competition) ? 'btts' : ['Champions League', 'Europa League', 'Conference League'].includes(f.competition) ? 'btts,player_goal_scorer_anytime' : 'btts,alternate_totals_corners,alternate_totals_cards,player_goal_scorer_anytime') + '&oddsFormat=decimal', 600); }
           catch { r = await oddsFeed('sports/' + key + '/events/' + e.id + '/odds?regions=eu&markets=btts&oddsFormat=decimal', 600); }
           books = Array.isArray(r.payload?.bookmakers) ? r.payload.bookmakers : []; bttsDownloaded++;
           if (r.remaining !== null && Number.isFinite(Number(r.remaining))) remaining = Number(r.remaining);

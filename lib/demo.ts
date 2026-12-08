@@ -1,9 +1,7 @@
 import type { Match, Portfolio } from './types';
-// Perimetro attivo: 6 competizioni (Sportmonks Starter + 1 lega extra). Coppe europee e nazionali escluse.
+// Perimetro attivo: solo coppe europee (Champions, Europa, Conference League) dall'8/12/2026.
 export const competitions = [
- {id:135,name:'Serie A',group:'Italia',flag:'IT'},{id:136,name:'Serie B',group:'Italia',flag:'IT'},{id:40,name:'Championship',group:'Inghilterra',flag:'EN'},{id:2,name:'Champions League',group:'Europa',flag:'EU'},{id:3,name:'Europa League',group:'Europa',flag:'EU'},
- {id:39,name:'Premier League',group:'Inghilterra',flag:'EN'},{id:140,name:'La Liga',group:'Spagna',flag:'ES'},
- {id:61,name:'Ligue 1',group:'Francia',flag:'FR'},{id:78,name:'Bundesliga',group:'Germania',flag:'DE'},
+ {id:2,name:'Champions League',group:'Europa',flag:'EU'},{id:3,name:'Europa League',group:'Europa',flag:'EU'},{id:848,name:'Conference League',group:'Europa',flag:'EU'},
 ];
 // Synthetic scenarios: not a real fixture list and not current predictions.
 const base = {sampleHome:12,sampleAway:12,source:'demo' as const,counts:{corners:[5.6,4.3] as [number,number],yellow:[1.9,2.4] as [number,number],red:[.07,.11] as [number,number]},notes:['Parametri e quote inventati per provare il modello. Nessun calendario reale.','Medie e dispersioni di corner e cartellini sono ipotesi didattiche, non stime da dati.']};

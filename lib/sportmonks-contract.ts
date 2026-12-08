@@ -1,5 +1,7 @@
 import type { Match } from './types';
 const norm=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+// Perimeter: only the three UEFA club competitions (decision of 8/12/2026). The domestic map stays for history and backtests.
+export const CUP_ONLY=true;
 export function sportmonksCompetition(league:any):{id:number;name:string;group:string}|null{
  const n=norm(league?.name||''),country=norm(league?.country?.name||'');
  const domestic:Record<string,Record<string,[number,string,string]>>={
@@ -9,8 +11,8 @@ export function sportmonksCompetition(league:any):{id:number;name:string;group:s
   spain:{laliga:[140,'La Liga','Spagna'],laligaeasports:[140,'La Liga','Spagna']},
   france:{ligue1:[61,'Ligue 1','Francia'],ligue1mcdonalds:[61,'Ligue 1','Francia']}
  };
- const international:Record<string,[number,string,string]>={championsleague:[2,'Champions League','Europa'],uefachampionsleague:[2,'Champions League','Europa'],europaleague:[3,'Europa League','Europa'],uefaeuropaleague:[3,'Europa League','Europa']};
- const v=domestic[country]?.[n]||((country==='europe'||country==='world')?international[n]:undefined);
+ const international:Record<string,[number,string,string]>={championsleague:[2,'Champions League','Europa'],uefachampionsleague:[2,'Champions League','Europa'],europaleague:[3,'Europa League','Europa'],uefaeuropaleague:[3,'Europa League','Europa'],conferenceleague:[848,'Conference League','Europa'],uefaconferenceleague:[848,'Conference League','Europa'],europaconferenceleague:[848,'Conference League','Europa'],uefaeuropaconferenceleague:[848,'Conference League','Europa']};
+ const v=(CUP_ONLY?undefined:domestic[country]?.[n])||((country==='europe'||country==='world')?international[n]:undefined);
  return v?{id:v[0],name:v[1],group:v[2]}:null;
 }
 // Final score after 90 minutes (2ND_HALF is cumulative), only for finished matches.

@@ -9,18 +9,17 @@ const db = () => env.DB!;
 const BASE = 'https://api.oddspapi.io/v4/';
 const SOCCER = 10;
 // Lottomatica (= Planetwin365, same prices) every 12h; Snai, Sisal and Eurobet every 72h for the comparison.
-// Requests per month (free plan 250): 2 calls per refresh (≤ 5 tournaments each) → 120 + 3 × 12 + catalogue ≈ 162.
+// Requests per month (free plan 250), cups only = 1 call per refresh: Lottomatica every 8 h (90) + Snai/Sisal/Eurobet every 48 h (45) + catalogue ≈ 141.
 // The rest (≈ 80) goes to targeted checks: one call per match proposed by the Centro, 1–3.5 h before kickoff,
 // which returns every bookmaker for that match. A monthly counter keeps the total under the plan.
-export const IT_BOOKS = [{ key: 'lottomatica', label: 'Lottomatica', re: /lottomatica/i, age: 12 }, { key: 'planetwin', label: 'Planetwin365', re: /planet ?win/i, age: 12 },
-  { key: 'snai', label: 'Snai', re: /snai/i, age: 120 }, { key: 'sisal', label: 'Sisal', re: /sisal/i, age: 120 }, { key: 'eurobet', label: 'Eurobet', re: /eurobet/i, age: 120 }] as const;
+export const IT_BOOKS = [{ key: 'lottomatica', label: 'Lottomatica', re: /lottomatica/i, age: 8 }, { key: 'planetwin', label: 'Planetwin365', re: /planet ?win/i, age: 8 },
+  { key: 'snai', label: 'Snai', re: /snai/i, age: 48 }, { key: 'sisal', label: 'Sisal', re: /sisal/i, age: 48 }, { key: 'eurobet', label: 'Eurobet', re: /eurobet/i, age: 48 }] as const;
+// Cups only: the three UEFA competitions fit in ONE OddsPapi request (≤ 5 tournaments per call).
 const COMPS: Record<string, { cat: string; names: string[] }> = {
-  'Serie A': { cat: 'italy', names: ['serie a'] }, 'Serie B': { cat: 'italy', names: ['serie b'] }, 'Championship': { cat: 'england', names: ['championship'] },
   'Champions League': { cat: '', names: ['uefa champions league', 'champions league'] }, 'Europa League': { cat: '', names: ['uefa europa league', 'europa league'] },
-  'Premier League': { cat: 'england', names: ['premier league'] }, 'La Liga': { cat: 'spain', names: ['laliga', 'la liga'] },
-  'Bundesliga': { cat: 'germany', names: ['bundesliga'] }, 'Ligue 1': { cat: 'france', names: ['ligue 1'] },
+  'Conference League': { cat: '', names: ['uefa conference league', 'conference league', 'uefa europa conference league', 'europa conference league'] },
 };
-const MINOR = ['Serie B', 'Championship', 'Champions League', 'Europa League'];
+const MINOR: string[] = [];
 const norm = (s: unknown) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 // Monthly request counter (UTC month): every call to OddsPapi is counted, targeted checks stop well before the plan limit.
@@ -108,7 +107,7 @@ export async function italianOdds(): Promise<ItalianFixture[] | null> {
   const ids = Object.entries(m.tournaments); if (!ids.length) return [];
   const compOf = (tid: number) => ids.find(([, v]) => v === tid)?.[0] ?? '';
   // The API accepts at most 5 tournaments per call: main leagues and minor leagues in two calls per bookmaker.
-  const groups: [string, number[]][] = [['main', ids.filter(([c]) => !MINOR.includes(c)).map(x => x[1])], ['minor2', ids.filter(([c]) => MINOR.includes(c)).map(x => x[1])]];
+  const groups: [string, number[]][] = [['main', ids.filter(([c]) => !MINOR.includes(c)).map(x => x[1])], ['minor2', ids.filter(([c]) => MINOR.includes(c)).map(x => x[1])]].filter(g => g[1].length) as [string, number[]][];
   const byFixture = new Map<string, ItalianFixture>();
   // Planetwin365 belongs to Lottomatica and shows the same prices: one request, both names.
   const books = IT_BOOKS.filter(b => b.key !== 'planetwin' || !m.books.lottomatica);

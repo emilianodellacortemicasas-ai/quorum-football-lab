@@ -70,7 +70,11 @@ export async function buildCenter(source: 'metodo' | 'mie' = 'metodo', owner?: s
   const moves = movements(rows, snaps.open, snaps.prev), seg = segments(recs);
   // The checklist's "history" uses QUORUM's tipster record (larger and objective) also when you look at your plays.
   const methodSeg = source === 'metodo' ? seg : segments(await methodRecords());
-  const opp = opportunities(rows, moves, methodSeg, { equityCents: 0, capBps: 2000 });
+  // Cup context (league phase standings): motivation and rotation risk for every match.
+  const cup: Record<string, any> = {};
+  try { const { allStandings } = await import('./sportmonks'); const { cupContext } = await import('./cup-context'); const st = await allStandings();
+    for (const r of rows) { const [h, a] = String(r.fixture).split(' – '); const lg = st.leagues.find((x: any) => x.league === r.competition); cup[r.fixture_id] = cupContext(lg?.rows as any, h, a); } } catch { }
+  const opp = opportunities(rows, moves, methodSeg, { equityCents: 0, capBps: 2000, cup });
   return { at: new Date().toISOString(), run: lp.run ? { finished_at: lp.run.finished_at } : null, source, performance: performance(recs), segments: seg, streaks: streaks(recs), moves, margins: margins(rows), opportunities: opp };
 }
 

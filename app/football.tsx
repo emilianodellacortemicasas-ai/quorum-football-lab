@@ -27,10 +27,12 @@ function Form({ f }: { f: string }) {
 }
 
 // Emiliano (Roma) and Valerio (Juve): the family derby on top of every table.
-function FamilyDerby({ serieA }: { serieA?: League }) {
-  const roma = serieA?.rows.find(r => isRoma(r.name)), juve = serieA?.rows.find(r => isJuve(r.name));
+function FamilyDerby({ leagues }: { leagues: League[] }) {
+  // Roma and Juve can play different cups: each one is shown in its own competition.
+  const lr = leagues.find(l => l.rows.some(r => isRoma(r.name))), lj = leagues.find(l => l.rows.some(r => isJuve(r.name)));
+  const roma = lr?.rows.find(r => isRoma(r.name)), juve = lj?.rows.find(r => isJuve(r.name));
   if (!roma && !juve) return null;
-  const gap = roma && juve ? roma.points - juve.points : null;
+  const gap = roma && juve && lr === lj ? roma.points - juve.points : null;
   const tile = (r: Row | undefined, who: string, cls: string, fallback: string) => <div className={'derby-tile ' + cls}>
     <div className="derby-crest">{r ? <Crest src={r.logo} name={r.name} size={84} /> : <span className="crest crest-fallback" style={{ width: 84, height: 84 }}>{fallback}</span>}</div>
     <small>{who}</small><b>{r?.name || fallback}</b>
@@ -41,22 +43,22 @@ function FamilyDerby({ serieA }: { serieA?: League }) {
     {tile(roma, 'Emiliano', 'roma', 'Roma')}
     <div className="derby-mid"><span className="derby-vs">VS</span><p>Derby di famiglia</p>
       {gap !== null && <strong>{gap === 0 ? 'Appaiate' : (gap > 0 ? 'Roma +' + gap : 'Juve +' + -gap)}</strong>}
-      {gap !== null && <small>{gap === 0 ? 'stessi punti in Serie A' : 'punti di vantaggio in Serie A'}</small>}</div>
+      {gap !== null && <small>{gap === 0 ? 'stessi punti in ' + lr!.league : 'punti di vantaggio in ' + lr!.league}</small>}</div>
     {tile(juve, 'Valerio', 'juve', 'Juventus')}
   </section>;
 }
 
 export function StandingsView() {
-  const [d, setD] = useState<{ leagues: League[] } | null>(null), [err, setErr] = useState(''), [tab, setTab] = useState('Serie A');
+  const [d, setD] = useState<{ leagues: League[] } | null>(null), [err, setErr] = useState(''), [tab, setTab] = useState('Champions League');
   useEffect(() => { get('standings').then(setD, e => setErr(e.message)); }, []);
   const lg = d?.leagues.find(l => l.league === tab), n = lg?.rows.length || 20;
-  const zone = (p: number) => p <= 4 ? 'z-cl' : p <= 6 ? 'z-el' : p > n - 3 ? 'z-down' : '';
+  const zone = (p: number) => n >= 30 ? (p <= 8 ? 'z-cl' : p <= 24 ? 'z-el' : 'z-down') : (p <= 4 ? 'z-cl' : p <= 6 ? 'z-el' : p > n - 3 ? 'z-down' : '');
   return <div className="page football-page">
-    <div className="page-head"><div><p className="eyebrow">CLASSIFICHE</p><h1><Trophy className="h1-icon" />Classifiche dei campionati</h1><p>Le classifiche ufficiali di Serie A, Premier League, La Liga, Bundesliga e Ligue 1, con la forma delle ultime cinque partite.</p></div></div>
+    <div className="page-head"><div><p className="eyebrow">CLASSIFICHE</p><h1><Trophy className="h1-icon" />Classifiche delle coppe europee</h1><p>La fase campionato di Champions, Europa e Conference League: primi 8 agli ottavi, dal 9° al 24° ai playoff, dal 25° fuori.</p></div></div>
     {err ? <div className="empty"><span className="empty-icon"><Info /></span><h3>Classifiche non disponibili</h3><p>{err}</p></div>
       : !d ? <div className="empty"><span className="empty-icon"><RefreshCw className="spin" /></span><h3>Carico le classifiche…</h3></div>
       : <>
-        <FamilyDerby serieA={d.leagues.find(l => l.league === 'Serie A')} />
+        <FamilyDerby leagues={d.leagues} />
         <div className="league-tabs">{d.leagues.map(l => <button key={l.league} className={tab === l.league ? 'on' : ''} onClick={() => setTab(l.league)}><span>{l.flag}</span>{l.league}</button>)}</div>
         {lg && (lg.rows.length ? <div className="standings-card">
           <table className="standings">
@@ -69,7 +71,7 @@ export function StandingsView() {
               <td>{r.gf !== null && r.ga !== null ? (r.gf - r.ga > 0 ? '+' : '') + (r.gf - r.ga) : '—'}</td>
               <td><b>{r.points}</b></td><td className="hide-xs">{r.form ? <Form f={r.form} /> : '—'}</td></tr>)}</tbody>
           </table>
-          <p className="legend-zones"><span className="z-cl">Champions</span><span className="z-el">Europa</span><span className="z-down">Retrocessione</span>{lg.source === 'calcolata' && <span>Classifica ricostruita dai risultati: il piano dati non fornisce quella ufficiale.</span>}</p>
+          <p className="legend-zones"><span className="z-cl">Ottavi diretti (1°–8°)</span><span className="z-el">Playoff (9°–24°)</span><span className="z-down">Eliminate (25°–36°)</span>{lg.source === 'calcolata' && <span>Classifica ricostruita dai risultati: il piano dati non fornisce quella ufficiale.</span>}</p>
         </div> : <p className="small-note">{lg.error || 'Classifica non disponibile per questo campionato.'}</p>)}
       </>}
   </div>;

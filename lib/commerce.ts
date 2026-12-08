@@ -58,7 +58,7 @@ export async function launchStatus() {
   const { storedCenter } = await import('./tipster-center-job'); const { salesGoal } = await import('./tipster-center');
   const center: any = await storedCenter().catch(() => null);
   const goal = center?.performance ? salesGoal(center.performance) : null;
-  tech.unshift({ id: 'edge', label: 'Obiettivo del metodo: 300 singole, CLV ≥ +2%, vantaggio statisticamente certo', ok: !!goal?.reached });
+  tech.unshift({ id: 'edge', label: 'Obiettivo del metodo: 150 singole di coppa, CLV ≥ +2%, vantaggio statisticamente certo', ok: !!goal?.reached });
   const missing = [...CHECKLIST.filter(i => i.required && !c.checklist[i.id]).map(i => i.label), ...tech.filter(t => !t.ok).map(t => t.label)];
   const oddsPlan = await import('./italian-odds').then(m => m.oddsPlan()).catch(() => null);
   return { ...c, items: CHECKLIST, tech, missing, goal, oddsPlan, ready: missing.length === 0 };

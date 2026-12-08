@@ -1,3 +1,4 @@
+import { contextAgainst, type CupContext } from './cup-context.ts';
 // Centro Tipster: what a professional bettor checks before and after every bet. Pure logic.
 //  1. Performance: yield in units, CLV, wins vs expected, "luck or skill" (confidence interval, t-statistic).
 //  2. Where the edge is: yield and CLV by league, market, odds band, bookmaker and how early the bet was placed.
@@ -140,7 +141,7 @@ export function streaks(recs: CenterRec[], paths = 2000) {
 // ---- 6. Opportunities with the checklist ----
 export type CheckItem = { id: string; label: string; ok: boolean | null; note: string };
 export type Opportunity = { all: Record<string, number>; fixtureId: string; fixture: string; competition: string; kickoff: string; market: string; label: string; odds: number; bookmaker: string; fair: number; edge: number; pTrue: number; source: string; ageH: number | null; units: number; stakeCents: number; grade: 'A' | 'B' | 'C'; checks: CheckItem[]; move: number | null };
-export function opportunities(rows: Row[], moves: Move[], seg: ReturnType<typeof segments> | null, opts: { equityCents: number; capBps: number }, t = Date.now()) {
+export function opportunities(rows: Row[], moves: Move[], seg: ReturnType<typeof segments> | null, opts: { equityCents: number; capBps: number; cup?: Record<string, CupContext | null> }, t = Date.now()) {
   const picks = tipsterPicks(rows, t), out: Opportunity[] = [], byKey = new Map(moves.map(m => [m.fixtureId + ':' + m.market, m]));
   const segOf = (list: Segment[] | undefined, k: string) => list?.find(s => s.key === k) ?? null;
   for (const l of picks.singles) {
@@ -154,6 +155,7 @@ export function opportunities(rows: Row[], moves: Move[], seg: ReturnType<typeof
       { id: 'fresh', label: 'Quota recente', ok: fresh, note: l.ageH === null ? 'Età della quota non nota: controlla sul sito.' : 'Letta ' + (l.ageH < 1 ? 'meno di un’ora fa' : Math.round(l.ageH) + ' ore fa') + '.' },
       { id: 'move', label: 'Mercato a favore', ok: mv ? mv.kind === 'steam' : null, note: mv ? (mv.kind === 'steam' ? 'Pinnacle è sceso: la probabilità è salita di ' + (mv.dOpen * 100).toFixed(1) + ' punti. Il bookmaker italiano non si è ancora adeguato.' : 'Pinnacle è salito: il mercato va contro (' + (mv.dOpen * 100).toFixed(1) + ' punti).') : 'Quota stabile dalla prima scansione.' },
       { id: 'model', label: 'Modello d’accordo', ok: l.modelAgrees, note: l.modelAgrees === null ? 'Il modello non copre questa partita.' : l.modelAgrees ? 'Anche il modello QUORUM vede valore.' : 'Il modello QUORUM non vede valore.' },
+      ...(() => { const ctx = opts.cup?.[l.fixtureId] ?? null, bad = contextAgainst(ctx, l.market); return ctx ? [{ id: 'cup', label: 'Motivazioni di coppa a favore', ok: bad === true ? false : true, note: ctx.note + (bad ? '. La squadra su cui giochi potrebbe fare turnover: rischio più alto di quanto dica la quota.' : '.') }] : []; })(),
       { id: 'news', label: 'Nessuna assenza pesante', ok: !heavy, note: heavy ? 'Una squadra ha assenze che pesano più del 15%: il prezzo può essere già cambiato.' : 'Nessuna assenza pesante segnalata.' },
       { id: 'history', label: 'Storico non negativo', ok: bad ? false : (sl?.flag === 'spingi' || sm?.flag === 'spingi') ? true : null, note: bad ? bad.key + ': CLV negativo nel registro (' + ((bad.clv ?? 0) * 100).toFixed(1) + '%). Meglio evitare.' : (sl?.flag === 'spingi' || sm?.flag === 'spingi') ? 'Campionato o mercato con CLV positivo nel registro.' : 'Storico ancora corto per giudicare.' },
     ];
@@ -199,7 +201,8 @@ export function applyReports<T extends { list: any[] }>(opp: T, reports: Record<
 }
 
 // ---- Sales goal: the method goes on sale only when it has a measured edge. ----
-export const SALES_GOAL = { singles: 300, clv: 0.02, t: 2, checkpoint: { date: '2027-01-31', singles: 150, clv: 0.01 }, deadline: '2027-03-31', extension: '2027-06-30' };
+// Cups only (from 8/12/2026): ~54 matches per matchday, fewer singles → 150 singles by the end of the season (finals in May).
+export const SALES_GOAL = { singles: 150, clv: 0.02, t: 2, checkpoint: { date: '2027-02-28', singles: 60, clv: 0.01 }, deadline: '2027-05-31', extension: '2027-11-30' };
 export function salesGoal(p: { n: number; clv: number | null; clvN: number; tClv: number | null; tProfit?: number | null; units?: number }, t = Date.now()) {
   const g = SALES_GOAL;
   const checks = [

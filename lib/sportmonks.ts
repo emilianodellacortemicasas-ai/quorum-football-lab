@@ -23,7 +23,7 @@ export async function getSportmonksFixtures(date:string,league?:string):Promise<
 type ModelState={builtAt:string;version:string;extras?:Record<string,ExtrasModel>;leagues:Record<string,LeagueModel>;tables:Record<string,TableRow[]>;forms:Record<string,string>;results:number};
 let memo:{at:number;state:ModelState}|null=null;
 // Cups mix teams of different leagues: no league model, table or form from them (market-only predictions).
-const CUPS=['Coppa Italia','Champions League','Europa League'];
+const CUPS=['Coppa Italia','Champions League','Europa League','Conference League'];
 // Builds the v2 model from ~13 months of results of the subscribed competitions and stores it in D1.
 export async function buildModel():Promise<ModelState>{
  const now=Date.now(),results:Result[]=[],extraRows:ExtraRow[]=[],seen=new Set<number>();
@@ -134,7 +134,7 @@ export async function fixtureFinal(id:string):Promise<{status:'final'|'void'|'pe
 }
 
 // ---- Classifiche ufficiali e formazioni ----
-export const STANDING_LEAGUES:[number,string,string][]=[[384,'Serie A','🇮🇹'],[8,'Premier League','🏴'],[564,'La Liga','🇪🇸'],[82,'Bundesliga','🇩🇪'],[301,'Ligue 1','🇫🇷'],[387,'Serie B','🇮🇹'],[9,'Championship','🏴'],[2,'Champions League','🇪🇺'],[5,'Europa League','🇪🇺']];
+export const STANDING_LEAGUES:[number,string,string][]=[[2,'Champions League','🇪🇺'],[5,'Europa League','🇪🇺'],[2286,'Conference League','🇪🇺']];
 export type StandingRow={position:number;teamId:number;name:string;logo:string|null;played:number|null;won:number|null;draw:number|null;lost:number|null;gf:number|null;ga:number|null;points:number;form:string};
 const DETAIL:Record<string,keyof StandingRow>={OVERALL_MATCHES:'played',OVERALL_WINS:'won',OVERALL_DRAWS:'draw',OVERALL_LOST:'lost',OVERALL_SCORED:'gf',OVERALL_CONCEDED:'ga'};
 const DETAIL_ID:Record<number,keyof StandingRow>={129:'played',130:'won',131:'draw',132:'lost',133:'gf',134:'ga'};

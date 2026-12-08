@@ -26,7 +26,7 @@ const VERDICT: Record<string, [string, string]> = {
   bravura: ['Vantaggio reale', 'Il CLV (o il rendimento) è sopra zero in modo statisticamente solido: non è solo fortuna.'],
   promettente: ['Promettente', 'Il CLV è positivo ma non ancora abbastanza stabile: continua e guarda quante giocate servono ancora.'],
   fortuna: ['Nessun vantaggio dimostrato', 'Il CLV è intorno a zero o sotto: i risultati, buoni o cattivi, dipendono dalla fortuna.'],
-  svantaggio: ['Stai pagando troppo', 'Il CLV è negativo in modo solido: le quote prese sono peggiori della chiusura. Rivedi mercati e campionati.'],
+  svantaggio: ['Stai pagando troppo', 'Il CLV è negativo in modo solido: le quote prese sono peggiori della chiusura. Rivedi mercati e competizioni.'],
 };
 
 type Center = any;
@@ -98,7 +98,7 @@ export function TipsterCenter({ equityCents, stakeBps, limitsOn, onRecord, notif
     {help && <div className="rec-info"><ul>
       <li><b>Opportunità</b>: le giocate del momento con la checklist del tipster. <b>A</b> = passa tutti i controlli, puntata piena; <b>B</b> = un controllo non critico manca, mezza puntata; <b>C</b> = da non giocare (lì per trasparenza).</li>
       <li><b>Unità</b>: 1 unità = 1% del saldo. La puntata è ¼ di Kelly sul valore, mai oltre la tua regola di gestione del capitale ({percent(cap, 1)} a giocata).</li>
-      <li><b>Prestazioni</b> e <b>Dove guadagno</b> rispondono a due domande: “sto vincendo per bravura o per fortuna?” e “in quali campionati, mercati e quote ho davvero un vantaggio?”. In alto scegli se guardare il registro del metodo QUORUM o le tue giocate.</li>
+      <li><b>Prestazioni</b> e <b>Dove guadagno</b> rispondono a due domande: “sto vincendo per bravura o per fortuna?” e “in quali competizioni, mercati e quote ho davvero un vantaggio?”. In alto scegli se guardare il registro del metodo QUORUM o le tue giocate.</li>
       <li><b>Movimenti</b>: come cambia la probabilità vera (Pinnacle) dalla prima scansione. Se sale e il bookmaker italiano paga ancora il vecchio prezzo, è lì che si trovano le quote sbagliate.</li>
       <li><b>Margini</b>: quanto si tiene ogni bookmaker. <b>Serie</b>: se la tua serie peggiore è normale sfortuna o un segnale.</li>
     </ul></div>}

@@ -50,10 +50,10 @@ test('margins per bookmaker', () => {
 test('sales goal: the method is on sale only with a measured edge', async () => {
   const { salesGoal } = await import('../lib/tipster-center.ts');
   const t = Date.parse('2026-12-01T12:00:00Z');
-  const no = salesGoal({ n: 120, clv: 0.025, clvN: 110, tClv: 1.4, units: 3 }, t);
+  const no = salesGoal({ n: 60, clv: 0.025, clvN: 110, tClv: 1.4, units: 3 }, t);
   assert.equal(no.reached, false); assert.equal(no.phase, 'prima-fase');
   const yes = salesGoal({ n: 310, clv: 0.021, clvN: 300, tClv: 2.3, units: 12 }, t);
   assert.equal(yes.reached, true); assert.equal(yes.phase, 'raggiunto');
   assert.equal(salesGoal({ n: 310, clv: 0.021, clvN: 300, tClv: 2.3, units: -1 }, t).reached, false);
-  assert.equal(salesGoal({ n: 200, clv: 0.01, clvN: 190, tClv: 1, units: 0 }, Date.parse('2027-04-10T00:00:00Z')).phase, 'proroga');
+  assert.equal(salesGoal({ n: 100, clv: 0.01, clvN: 90, tClv: 1, units: 0 }, Date.parse('2027-06-10T00:00:00Z')).phase, 'proroga');
 });

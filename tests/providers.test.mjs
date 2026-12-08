@@ -23,8 +23,8 @@ test('Sportmonks history excludes duplicates, future, wrong venue, unfinished an
 });
 test('Sportmonks maps countries explicitly and namespaces fixture identifiers',()=>{
  assert.equal(sportmonksCompetition({name:'Serie A',country:{name:'Brazil'}}),null);
- const m=sportmonksFixture({...fixture(42),league:{name:'Serie A',country:{name:'Italy'}}});
- assert.equal(m.id,'sm-42');assert.equal(m.competition,'Serie A');assert.equal(m.lambdaHome,null);assert.equal(m.counts,undefined);
+ const m=sportmonksFixture({...fixture(42),league:{name:'UEFA Champions League',country:{name:'Europe'}}});
+ assert.equal(m.id,'sm-42');assert.equal(m.competition,'Champions League');assert.equal(m.lambdaHome,null);assert.equal(m.counts,undefined);
 });
 test('Odds retains bookmaker, line and timestamp while rejecting malformed prices',()=>{
  const d=cleanOddsQuotes({id:'event-123',home_team:'Home',away_team:'Away',commence_time:'2030-01-01T15:00:00Z',bookmakers:[{title:'Example operator',markets:[{key:'totals_corners',last_update:'2026-11-19T00:00:00Z',outcomes:[{name:'Over',point:9.5,price:1.95},{name:'Under',point:9.5,price:null},{name:'Other',price:0}]}]}]});
